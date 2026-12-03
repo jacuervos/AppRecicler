@@ -36,6 +36,15 @@ export const shadows = {
     },
 }
 
+// Radios de borde comunes
+export const borderRadius = {
+  small: 8,
+  medium: 12,
+  large: 16,
+  xl: 20,
+  round: 50,
+}
+
 export const fontFamily = {
     fontFamilyBlack:'Nunito-Black',
     fontFamilyBlackItalic:'Nunito-BlackItalic',
