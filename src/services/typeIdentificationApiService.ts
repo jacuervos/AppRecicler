@@ -7,7 +7,8 @@ class TypeIdentificationApiService {
   private baseURL: string;
 
   constructor() {
-    this.baseURL = 'https://ms-auth-eha5d8bchthmdtd7.centralus-01.azurewebsites.net/api';
+    this.baseURL =
+      'https://ms-auth-eha5d8bchthmdtd7.canadacentral-01.azurewebsites.net/api';
 
     this.api = axios.create({
       baseURL: this.baseURL,
@@ -23,7 +24,6 @@ class TypeIdentificationApiService {
       async config => {
         // NO agregar token en login
         if (config.url?.includes('/login')) {
-          console.log('Login request - skipping token');
           return config;
         }
 
@@ -41,13 +41,7 @@ class TypeIdentificationApiService {
     // Interceptor to handle responses and errors
     this.api.interceptors.response.use(
       response => response,
-      async error => {
-        if (error.response?.status === 401) {
-          // Token expired or invalid, clear storage
-          await AsyncStorage.multiRemove(['access_token', 'user_info']);
-        }
-        return Promise.reject(error);
-      },
+      error => Promise.reject(error),
     );
   }
 
@@ -61,7 +55,6 @@ class TypeIdentificationApiService {
         await this.api.get('/type_identifications');
       return response.data;
     } catch (error) {
-      console.error('Get user info error:', error);
       throw this.handleError(error);
     }
   }
@@ -92,4 +85,3 @@ class TypeIdentificationApiService {
 
 // Export singleton instance
 export const typeIdentificationApiService = new TypeIdentificationApiService();
-export default typeIdentificationApiService;
