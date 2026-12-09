@@ -89,10 +89,14 @@ export const useAuth = () => {
   };
 
   /**
-   * Check if user is enabled
+   * Check if collector is approved/enabled
    */
   const isUserEnabled = (): boolean => {
-    return userInfo?.state?.name === 'Habilitado';
+    const collectorStateName = userInfo?.collector?.state?.name;
+    if (collectorStateName) {
+      return collectorStateName.trim().toLowerCase() === 'habilitado';
+    }
+    return userInfo?.state?.name?.trim().toLowerCase() === 'habilitado';
   };
 
   /**
@@ -103,9 +107,16 @@ export const useAuth = () => {
   };
 
   /**
-   * Get user's state
+   * Get collector's state (falling back to user state)
    */
   const getUserState = (): { name: string; color: string } | null => {
+    const collectorState = userInfo?.collector?.state;
+    if (collectorState?.name) {
+      return {
+        name: collectorState.name,
+        color: collectorState.color || '#FFA500',
+      };
+    }
     if (!userInfo?.state) return null;
     return {
       name: userInfo.state.name,

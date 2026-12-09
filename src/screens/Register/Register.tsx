@@ -10,6 +10,7 @@ import {
   Keyboard,
   ScrollView,
   Pressable,
+  Alert,
 } from 'react-native';
 import * as Yup from 'yup';
 import {Formik} from 'formik';
@@ -46,7 +47,7 @@ const Register = ({}) => {
       .email('Ingresa un email válido')
       .required('El email es requerido'),
     password: Yup.string()
-      .min(6, 'La contraseña debe tener al menos 6 caracteres')
+      .min(8, 'La contraseña debe tener al menos 8 caracteres')
       .required('La contraseña es requerida'),
     password_confirmation: Yup.string()
       .oneOf([Yup.ref('password')], 'Las contraseñas no coinciden')
@@ -71,18 +72,38 @@ const Register = ({}) => {
   const sheetRef = useRef<BottomSheetModal>(null);
 
   const handleRegister = async (values: any) => {
-    if(!errorDocuments.image && !errorDocuments.identity && !errorDocuments.license){
-      const findTypeIdentification = typeIdentifications.find((type) => type.name ===  values.type_identification);
-      await register({
-        ...values,
-        email: values.email.toLowerCase(),
-        type_identification: findTypeIdentification !== undefined ? findTypeIdentification.id : 0,
-        images: imageProfile,
-        identification_document: documentIdentity.url,
-        driving_license_document: documentLicense.url,
-      });
-      navigation.replace('Tab');
-      clearError();
+    const newErrors = {
+      license: documentLicense.url === '',
+      identity: documentIdentity.url === '',
+      image: imageProfile === '',
+    };
+    setErrorDocuments(newErrors);
+
+    if (!newErrors.image && !newErrors.identity && !newErrors.license) {
+      try {
+        clearError();
+        const findTypeIdentification = typeIdentifications.find(
+          type => type.name === values.type_identification,
+        );
+        await register({
+          ...values,
+          email: values.email.toLowerCase(),
+          type_identification:
+            findTypeIdentification !== undefined
+              ? findTypeIdentification.id
+              : 0,
+          images: imageProfile,
+          identification_document: documentIdentity.url,
+          driving_license_document: documentLicense.url,
+        });
+        navigation.replace('Tab');
+        clearError();
+      } catch (err) {
+        Alert.alert(
+          'Error de registro',
+          err instanceof Error ? err.message : 'No se pudo completar el registro',
+        );
+      }
     }
   };
 
@@ -91,28 +112,44 @@ const Register = ({}) => {
   };
 
   const handleTakeImage = async (image: 'photo' | 'gallery') => {
-    if(image === 'photo'){
+    if (image === 'photo') {
       const photo = await openCamera();
-      setImageProfile(photo?.url ?? '');
-    }else {
+      const url = photo?.url ?? '';
+      setImageProfile(url);
+      if (url) {
+        setErrorDocuments(prev => ({...prev, image: false}));
+      }
+    } else {
       const photo = await openGallery();
-      setImageProfile(photo?.url ?? '');
+      const url = photo?.url ?? '';
+      setImageProfile(url);
+      if (url) {
+        setErrorDocuments(prev => ({...prev, image: false}));
+      }
     }
     sheetRef?.current?.dismiss();
   };
 
   const handleUploadDocument = async (type: 'identity' | 'license') => {
     const document = await openDocument();
-    if(type === 'identity'){
+    if (type === 'identity') {
+      const url = document?.url ?? '';
       setDocumentIdentity({
         name: document?.name ?? 'Documento de Identidad',
-        url: document?.url ?? '',
+        url,
       });
-    }else{
+      if (url) {
+        setErrorDocuments(prev => ({...prev, identity: false}));
+      }
+    } else {
+      const url = document?.url ?? '';
       setDocumentLicense({
         name: document?.name ?? 'Licencia de Conducción',
-        url: document?.url ?? '',
+        url,
       });
+      if (url) {
+        setErrorDocuments(prev => ({...prev, license: false}));
+      }
     }
   };
 
@@ -201,6 +238,7 @@ const Register = ({}) => {
                     mode={'flat'}
                     keyboard={'default'}
                     error={!!errors?.name && touched?.name}
+                    errorMessage={touched?.name ? errors?.name : undefined}
                   />
                   <PrincipalTextInput
                     value={values.phone}
@@ -211,6 +249,7 @@ const Register = ({}) => {
                     mode={'flat'}
                     keyboard={'numeric'}
                     error={!!errors?.phone && touched?.phone}
+                    errorMessage={touched?.phone ? errors?.phone : undefined}
                   />
                   <PrincipalInputSelect
                     label={'Seleccionar documento'}
@@ -223,6 +262,11 @@ const Register = ({}) => {
                       !!errors?.type_identification &&
                       touched?.type_identification
                     }
+                    errorMessage={
+                      touched?.type_identification
+                        ? errors?.type_identification
+                        : undefined
+                    }
                   />
                   <PrincipalTextInput
                     value={values.identification}
@@ -233,6 +277,11 @@ const Register = ({}) => {
                     mode={'flat'}
                     keyboard={'numeric'}
                     error={!!errors?.identification && touched?.identification}
+                    errorMessage={
+                      touched?.identification
+                        ? errors?.identification
+                        : undefined
+                    }
                   />
                   <PrincipalTextInput
                     value={values.email}
@@ -243,6 +292,7 @@ const Register = ({}) => {
                     mode={'flat'}
                     keyboard={'email-address'}
                     error={!!errors?.email && touched?.email}
+                    errorMessage={touched?.email ? errors?.email : undefined}
                   />
                   <PrincipalTextInput
                     value={values.password}
@@ -254,6 +304,9 @@ const Register = ({}) => {
                     keyboard={'default'}
                     security={true}
                     error={!!errors?.password && touched?.password}
+                    errorMessage={
+                      touched?.password ? errors?.password : undefined
+                    }
                   />
                   <PrincipalTextInput
                     value={values.password_confirmation}
@@ -267,6 +320,11 @@ const Register = ({}) => {
                     error={
                       !!errors?.password_confirmation &&
                       touched?.password_confirmation
+                    }
+                    errorMessage={
+                      touched?.password_confirmation
+                        ? errors?.password_confirmation
+                        : undefined
                     }
                   />
                   <Pressable style={RegisterStyles.containerDocument}

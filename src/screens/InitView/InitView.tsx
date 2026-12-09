@@ -9,6 +9,7 @@ import InitViewStyles from './styles.tsx';
 import {colors} from '../../utils/constants.tsx';
 import {PrimaryButton} from '../../components/buttons/PrimaryButton.tsx';
 import {useAuth} from '../../hooks/useAuth';
+import {openWhatsApp} from '../../functions/WhatsApp';
 import LinearGradient from 'react-native-linear-gradient';
 
 type RootStackParamList = {
@@ -131,6 +132,7 @@ const InitView = ({}) => {
               mode={'flat'}
               keyboard={'email-address'}
               error={!!errors?.email && touched?.email}
+              errorMessage={touched?.email ? errors?.email : undefined}
             />
             <PrincipalTextInput
               value={values.password}
@@ -142,6 +144,7 @@ const InitView = ({}) => {
               keyboard={'default'}
               security={true}
               error={!!errors?.password && touched?.password}
+              errorMessage={touched?.password ? errors?.password : undefined}
             />
             <TouchableOpacity
               onPress={() => navigation.navigate('ForgotPassword')}>
@@ -158,7 +161,12 @@ const InitView = ({}) => {
                 disabled={isLoading}
                 action={() => handleSubmit()}
               />
-              <TouchableOpacity>
+              <TouchableOpacity
+                onPress={() =>
+                  openWhatsApp(
+                    'Hola, necesito ayuda con la aplicación de recolector.',
+                  )
+                }>
                 <Text style={InitViewStyles.textHelp}>Necesitas Ayuda?</Text>
               </TouchableOpacity>
               <TouchableOpacity onPress={() => navigation.navigate('Register')}>

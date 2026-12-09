@@ -8,6 +8,7 @@ export interface IPrincipalInputSelect {
   options: IOptions[];
   style: StyleProp<ViewStyle>;
   error: boolean | undefined;
+  errorMessage?: string;
 }
 
 export interface IOptions {

@@ -34,22 +34,28 @@ export const NewPassword = ({values, setFieldValue, errors, touched, isLoading, 
                 valueChange={'password'}
                 change={setFieldValue}
                 style={InitViewStyles.textInput}
-                label={'Contraseña'}
+                label={'Nueva contraseña'}
                 mode={'flat'}
                 keyboard={'default'}
                 security={true}
                 error={!!errors?.password && touched?.password}
+                errorMessage={touched?.password ? errors?.password : undefined}
             />
             <PrincipalTextInput
                 value={values.password_confirmation ?? ''}
                 valueChange={'password_confirmation'}
                 change={setFieldValue}
                 style={InitViewStyles.textInput}
-                label={'Contraseña'}
+                label={'Confirmar contraseña'}
                 mode={'flat'}
                 keyboard={'default'}
                 security={true}
                 error={!!errors?.password_confirmation && touched?.password_confirmation}
+                errorMessage={
+                  touched?.password_confirmation
+                    ? errors?.password_confirmation
+                    : undefined
+                }
             />
             <View style={ChangePasswordStyles.containerButton}>
                 <PrimaryButton

@@ -140,8 +140,16 @@ class AuthApiService {
       console.log('Response status:', response.status);
       console.log('Response data:', response.data);
 
-      // Save token to AsyncStorage
-      if (response.data.success && response.data.data.access_token) {
+      // Save token to AsyncStorage only for Recolector role
+      if (response.data.success && response.data.data?.access_token) {
+        const roleName = response.data.data.rol?.trim().toLowerCase();
+        if (roleName && roleName !== 'recolector') {
+          await AsyncStorage.multiRemove(['access_token', 'user_info']);
+          throw new Error(
+            'Acceso denegado. Solo los usuarios con rol Recolector pueden iniciar sesión.',
+          );
+        }
+
         await AsyncStorage.setItem(
           'access_token',
           response.data.data.access_token,
@@ -308,11 +316,44 @@ class AuthApiService {
    * @param error - Error from API call
    * @returns formatted error message
    */
+  private extractValidationMessages(errorsObject: unknown): string | null {
+    if (!errorsObject || typeof errorsObject !== 'object') {
+      return null;
+    }
+
+    const record = errorsObject as Record<string, unknown>;
+
+    if (typeof record.error === 'string' && record.error.trim().length > 0) {
+      return record.error.trim();
+    }
+
+    const messages: string[] = [];
+    Object.values(record).forEach(value => {
+      if (Array.isArray(value)) {
+        value.forEach(item => {
+          if (typeof item === 'string' && item.trim().length > 0) {
+            messages.push(item.trim());
+          }
+        });
+      } else if (typeof value === 'string' && value.trim().length > 0) {
+        messages.push(value.trim());
+      }
+    });
+
+    return messages.length > 0 ? messages.join('\n') : null;
+  }
+
   private handleError(error: any): Error {
     if (error.response) {
       // Server responded with error status
+      const responseData = error.response.data;
+      const detailedMessage =
+        this.extractValidationMessages(responseData?.data) ||
+        this.extractValidationMessages(responseData?.errors);
+
       const message =
-        error.response.data?.message ||
+        detailedMessage ||
+        responseData?.message ||
         `Error ${error.response.status}: ${error.response.statusText}`;
       return new Error(message);
     } else if (error.request) {

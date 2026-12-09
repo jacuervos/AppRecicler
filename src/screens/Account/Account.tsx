@@ -10,6 +10,7 @@ import {
 import React, {ReactElement, useEffect} from 'react';
 import {colors, fontFamily} from '../../utils/constants';
 import {useAuth} from '../../hooks/useAuth';
+import {openWhatsApp} from '../../functions/WhatsApp';
 import Icon from 'react-native-vector-icons/FontAwesome5';
 import LinearGradient from 'react-native-linear-gradient';
 import {useNavigation} from '@react-navigation/native';
@@ -37,6 +38,18 @@ export const Account = (): ReactElement => {
       });
     }
   }, [isLoading, userInfo, navigation]);
+
+  const handleEditProfile = () => {
+    const message = `Hola, soy ${userInfo?.name ?? 'Recolector'} (Documento: ${
+      userInfo?.identification ?? 'No disponible'
+    }). Quiero editar mi perfil, los datos que deseo cambiar son: `;
+    openWhatsApp(message);
+  };
+
+  const handleHelpSupport = () => {
+    const message = `Hola, soy ${userInfo?.name ?? 'Recolector'}. Necesito ayuda con la aplicación de recolector.`;
+    openWhatsApp(message);
+  };
 
   const handleLogout = () => {
     Alert.alert(
@@ -85,6 +98,26 @@ export const Account = (): ReactElement => {
     );
   }
 
+  const collectorState = userInfo.collector?.state;
+  const displayStateName =
+    collectorState?.name || userInfo.state?.name || 'Desconocido';
+  const displayStateColor =
+    collectorState?.color || userInfo.state?.color || colors.gray;
+
+  const getStateIcon = (stateName: string) => {
+    const normalized = stateName.toLowerCase();
+    if (normalized.includes('habilit') && !normalized.includes('deshabilit') && !normalized.includes('inhabilit')) {
+      return 'check-circle';
+    }
+    if (normalized.includes('pendient')) {
+      return 'clock';
+    }
+    if (normalized.includes('rechaz') || normalized.includes('deshabilit') || normalized.includes('inhabilit')) {
+      return 'times-circle';
+    }
+    return 'info-circle';
+  };
+
   return (
     <View style={styles.container}>
       {/* Botón de regreso */}
@@ -101,7 +134,11 @@ export const Account = (): ReactElement => {
         colors={[colors.primary, '#45A049']}>
         <View style={styles.profileImageContainer}>
           <Image
-            source={{uri: userInfo.photo ?? ''}}
+            source={
+              userInfo.photo
+                ? {uri: userInfo.photo}
+                : require('../../../assets/images/login.png')
+            }
             style={styles.imageProfile}
           />
         </View>
@@ -159,11 +196,11 @@ export const Account = (): ReactElement => {
 
           <View style={styles.infoCard}>
             <View style={styles.infoRow}>
-              <Icon name="check-circle" size={16} color={userInfo.state.color} />
+              <Icon name={getStateIcon(displayStateName)} size={16} color={displayStateColor} />
               <View style={styles.infoContent}>
                 <Text style={styles.infoLabel}>Estado</Text>
-                <Text style={[styles.stateValue, {color: userInfo.state.color}]}>
-                  {userInfo.state.name}
+                <Text style={[styles.stateValue, {color: displayStateColor}]}>
+                  {displayStateName}
                 </Text>
               </View>
             </View>
@@ -190,19 +227,13 @@ export const Account = (): ReactElement => {
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Opciones</Text>
 
-          <TouchableOpacity style={styles.optionButton} onPress={() => Alert.alert('Próximamente', 'Esta función estará disponible pronto')}>
+          <TouchableOpacity style={styles.optionButton} onPress={handleEditProfile}>
             <Icon name="edit" size={16} color={colors.primary} />
             <Text style={styles.optionText}>Editar Perfil</Text>
             <Icon name="chevron-right" size={12} color={colors.gray} />
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.optionButton} onPress={() => Alert.alert('Próximamente', 'Esta función estará disponible pronto')}>
-            <Icon name="bell" size={16} color={colors.primary} />
-            <Text style={styles.optionText}>Notificaciones</Text>
-            <Icon name="chevron-right" size={12} color={colors.gray} />
-          </TouchableOpacity>
-
-          <TouchableOpacity style={styles.optionButton} onPress={() => Alert.alert('Próximamente', 'Esta función estará disponible pronto')}>
+          <TouchableOpacity style={styles.optionButton} onPress={handleHelpSupport}>
             <Icon name="question-circle" size={16} color={colors.primary} />
             <Text style={styles.optionText}>Ayuda y Soporte</Text>
             <Icon name="chevron-right" size={12} color={colors.gray} />

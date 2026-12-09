@@ -38,7 +38,7 @@ const ChangePassword = ({route}: any) => {
 
   const creteSchemaPassword = Yup.object().shape({
     password: Yup.string()
-        .min(6, 'La contraseña debe tener al menos 6 caracteres')
+        .min(8, 'La contraseña debe tener al menos 8 caracteres')
         .required('La contraseña es requerida'),
     password_confirmation: Yup.string()
         .oneOf([Yup.ref('password')], 'Las contraseñas no coinciden')

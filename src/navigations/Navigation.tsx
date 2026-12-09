@@ -9,6 +9,7 @@ import Register from '../screens/Register/Register';
 import ChangePassword from '../screens/ChangePassword/ChangePassword';
 import ForgotPassword from '../screens/ForgotPassword/ForgotPassword.tsx';
 import ResetPassword from '../screens/ResetPassword/ResetPassword.tsx';
+import OrderDetail from '../screens/OrderDetail/OrderDetail';
 
 const Stack = createNativeStackNavigator();
 
@@ -58,6 +59,11 @@ const Navigation = () => {
             options={{headerShown: false}}
             name="ResetPassword"
             component={ResetPassword}
+          />
+          <Stack.Screen
+            options={{headerShown: false}}
+            name="OrderDetail"
+            component={OrderDetail}
           />
         </Stack.Navigator>
       </NavigationContainer>

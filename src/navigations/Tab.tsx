@@ -3,6 +3,7 @@ import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
 import IconAwesome from 'react-native-vector-icons/FontAwesome5';
 import {MapScreen} from '../screens/Map/Map';
 import {History} from '../screens/History/History';
+import {PendingApprovalModal} from '../components/modals/PendingApprovalModal';
 import {colors, fontFamily} from '../utils/constants';
 import {View, Text} from 'react-native';
 
@@ -74,39 +75,42 @@ const renderTabBarIcon = (route: {name: string}) => ({focused, color, size}: {fo
 
 const TabComponent = ({}) => {
   return (
-    <Tab.Navigator
-      screenOptions={({route}) => ({
-        tabBarIcon: renderTabBarIcon(route),
-        headerShown: false,
-        gestureEnabled: false,
-        tabBarLabelStyle: {
-          fontFamily: fontFamily.fontFamilyRegular,
-          fontSize: 12,
-        },
-        tabBarInactiveTintColor:colors.primary ,
-        tabBarActiveTintColor: colors.white,
-        tabBarHideOnKeyboard: true,
-        tabBarStyle: {
-          borderTopWidth: 0,
-          borderTopRightRadius: 10,
-          borderTopLeftRadius: 10,
-        },
-      })}>
-      <Tab.Screen
-        name="Map"
-        component={MapScreen}
-        options={{
-          tabBarShowLabel: false,
-        }}
-      />
-      <Tab.Screen
-        name="History"
-        component={History}
-        options={{
-          tabBarShowLabel: false,
-        }}
-      />
-    </Tab.Navigator>
+    <>
+      <PendingApprovalModal />
+      <Tab.Navigator
+        screenOptions={({route}) => ({
+          tabBarIcon: renderTabBarIcon(route),
+          headerShown: false,
+          gestureEnabled: false,
+          tabBarLabelStyle: {
+            fontFamily: fontFamily.fontFamilyRegular,
+            fontSize: 12,
+          },
+          tabBarInactiveTintColor:colors.primary ,
+          tabBarActiveTintColor: colors.white,
+          tabBarHideOnKeyboard: true,
+          tabBarStyle: {
+            borderTopWidth: 0,
+            borderTopRightRadius: 10,
+            borderTopLeftRadius: 10,
+          },
+        })}>
+        <Tab.Screen
+          name="Map"
+          component={MapScreen}
+          options={{
+            tabBarShowLabel: false,
+          }}
+        />
+        <Tab.Screen
+          name="History"
+          component={History}
+          options={{
+            tabBarShowLabel: false,
+          }}
+        />
+      </Tab.Navigator>
+    </>
   );
 };
 export default TabComponent;

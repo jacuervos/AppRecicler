@@ -8,6 +8,19 @@ export interface LoginResponse {
   message: string;
 }
 
+export interface CollectorState {
+  id: number | null;
+  name: string | null;
+  color: string | null;
+}
+
+export interface CollectorInfo {
+  id: number;
+  identification: string | null;
+  driving: string | null;
+  state: CollectorState;
+}
+
 export interface UserInfo {
   id: number;
   name: string;
@@ -25,6 +38,7 @@ export interface UserInfo {
     name: string;
     color: string;
   };
+  collector?: CollectorInfo | null;
 }
 
 export interface UserInfoResponse {

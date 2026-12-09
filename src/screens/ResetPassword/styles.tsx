@@ -124,6 +124,14 @@ const ResetPasswordStyles = StyleSheet.create({
     fontFamily: fontFamily.fontFamilyRegular,
     color: colors.primary,
   },
+  passwordHint: {
+    width: '90%',
+    alignSelf: 'center',
+    marginTop: 6,
+    fontSize: 12,
+    fontFamily: fontFamily.fontFamilyRegular,
+    color: colors.textSecondary,
+  },
 });
 
 export default ResetPasswordStyles;

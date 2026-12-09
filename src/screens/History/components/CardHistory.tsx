@@ -4,18 +4,22 @@
 
 import {View, Text, ScrollView, TouchableOpacity, ActivityIndicator, Alert} from 'react-native';
 import React, {ReactElement, useEffect} from 'react';
+import {useNavigation} from '@react-navigation/native';
+import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import CardHistoryStyles from './styles';
 import Icon from 'react-native-vector-icons/FontAwesome5';
 import {colors} from '../../../utils/constants';
 import LinearGradient from 'react-native-linear-gradient';
 import useOrderStore from '../../../store/orderStore';
 import {OrderHistoryItem} from '../../../types/order.types';
+import {RootStackParamList} from '../../../types/navigation';
 
 /**
  * @component Card History
  * @return {ReactElement} - React component
  */
 export const CardHistory = (): ReactElement => {
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { myCollections, loading, error, fetchMyCollections } = useOrderStore();
 
   useEffect(() => {
@@ -88,7 +92,11 @@ export const CardHistory = (): ReactElement => {
       );
     }
     return myCollections.map((item: OrderHistoryItem) => (
-      <TouchableOpacity key={item.id} style={CardHistoryStyles.historyCard}>
+      <TouchableOpacity
+        key={item.id}
+        activeOpacity={0.7}
+        style={CardHistoryStyles.historyCard}
+        onPress={() => navigation.navigate('OrderDetail', {order: item})}>
         <View style={CardHistoryStyles.cardHeader}>
           <View style={CardHistoryStyles.dateContainer}>
             <Icon name="calendar-alt" size={16} color={colors.primary} />

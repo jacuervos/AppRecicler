@@ -86,6 +86,14 @@ const useAuthStore = create<AuthStore>()(
           });
           
           if (response.success) {
+            const roleName = response.data?.rol?.trim().toLowerCase();
+            if (roleName && roleName !== 'recolector') {
+              await authApiService.logout();
+              throw new Error(
+                'Acceso denegado. Solo los usuarios con rol Recolector pueden iniciar sesión.',
+              );
+            }
+
             set({
               isAuthenticated: true,
               token: response.data.access_token,
@@ -124,7 +132,10 @@ const useAuthStore = create<AuthStore>()(
           set({ isLoading: true, error: null });
 
          const response = await authApiService.validateCode(code);
-          if (response === 'Código valido, ahora cambia la contraseña') {
+          if (
+            response === 'Código válido, ahora cambia la contraseña' ||
+            response === 'Código valido, ahora cambia la contraseña'
+          ) {
             set({ isLoading: false });
           } else {
             set({ isLoading: false, error: response });
@@ -168,6 +179,22 @@ const useAuthStore = create<AuthStore>()(
           const response = await authApiService.getUserInfo();
 
           if (response.success) {
+            const roleName = response.data?.rol?.name?.trim().toLowerCase();
+            if (roleName && roleName !== 'recolector') {
+              await authApiService.logout();
+              set({
+                isAuthenticated: false,
+                token: null,
+                userInfo: null,
+                isLoading: false,
+                error:
+                  'Acceso denegado. Solo los usuarios con rol Recolector pueden iniciar sesión.',
+              });
+              throw new Error(
+                'Acceso denegado. Solo los usuarios con rol Recolector pueden iniciar sesión.',
+              );
+            }
+
             set({
               userInfo: response.data,
               isLoading: false,

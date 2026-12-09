@@ -30,6 +30,7 @@ export const ValidateCode = ({values, setFieldValue, errors, touched, isLoading,
           mode={'flat'}
           keyboard={'numeric'}
           error={!!errors?.code && touched?.code}
+          errorMessage={touched?.code ? errors?.code : undefined}
       />
       <View style={ChangePasswordStyles.containerButton}>
         <PrimaryButton

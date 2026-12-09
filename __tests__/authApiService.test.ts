@@ -107,6 +107,80 @@ describe('authApiService', () => {
     });
   });
 
+  it('rejects login for non-Recolector roles and clears storage', async () => {
+    httpClient.post.mockResolvedValueOnce({
+      data: {
+        success: true,
+        data: {
+          access_token: 'user-token',
+          rol: 'Usuario',
+        },
+      },
+    });
+
+    await expect(
+      authApiService.login({
+        email: 'user@example.com',
+        password: 'secret123',
+      }),
+    ).rejects.toThrow(
+      'Acceso denegado. Solo los usuarios con rol Recolector pueden iniciar sesión.',
+    );
+
+    expect(AsyncStorage.setItem).not.toHaveBeenCalled();
+    expect(AsyncStorage.multiRemove).toHaveBeenCalledWith([
+      'access_token',
+      'user_info',
+    ]);
+  });
+
+  it('extracts detailed validation and auth errors from API responses', async () => {
+    httpClient.post.mockRejectedValueOnce({
+      response: {
+        status: 401,
+        statusText: 'Unauthorized',
+        data: {
+          success: false,
+          message: 'Unauthorized',
+          data: { error: 'Credenciales inválidas' },
+        },
+      },
+    });
+
+    await expect(
+      authApiService.login({ email: 'a@b.com', password: 'wrong' }),
+    ).rejects.toThrow('Credenciales inválidas');
+
+    httpClient.post.mockRejectedValueOnce({
+      response: {
+        status: 400,
+        statusText: 'Bad Request',
+        data: {
+          success: false,
+          message: 'Validation errors',
+          data: {
+            email: ['El correo electrónico ya está registrado.'],
+          },
+        },
+      },
+    });
+
+    await expect(
+      authApiService.register({
+        name: 'Carlos',
+        phone: '3001234567',
+        identification: '123',
+        type_identification: 1,
+        email: 'c@b.com',
+        password: 'password123',
+        password_confirmation: 'password123',
+        images: 'file:///a.png',
+        identification_document: 'file:///b.pdf',
+        driving_license_document: 'file:///c.pdf',
+      }),
+    ).rejects.toThrow('El correo electrónico ya está registrado.');
+  });
+
   it('stores the user info after loading profile', async () => {
     httpClient.get.mockResolvedValue({
       data: {

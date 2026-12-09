@@ -77,8 +77,7 @@ const ForgotPassword = () => {
       setError(null);
       // Validar el token con la API
       const response = await authApiService.validateCode(values.token);
-
-      if (response === 'Código valido, ahora cambia la contraseña') {
+      if (response === 'Código válido, ahora cambia la contraseña') {
         navigation.navigate('ResetPassword', {email, token: values.token});
       } else {
         setError('Código de verificación inválido');
@@ -184,6 +183,7 @@ const ForgotPassword = () => {
                       mode={'flat'}
                       keyboard={'email-address'}
                       error={!!errors?.email && touched?.email}
+                      errorMessage={touched?.email ? errors?.email : undefined}
                     />
 
                     <View style={ForgotPasswordStyles.containerButton}>
@@ -235,6 +235,7 @@ const ForgotPassword = () => {
                       mode={'flat'}
                       keyboard={'numeric'}
                       error={!!errors?.token && touched?.token}
+                      errorMessage={touched?.token ? errors?.token : undefined}
                     />
 
                     <View style={ForgotPasswordStyles.containerButton}>

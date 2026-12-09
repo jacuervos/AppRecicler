@@ -148,7 +148,12 @@ const ResetPassword = () => {
                     keyboard={'default'}
                     security={true}
                     error={!!errors?.password && touched?.password}
+                    errorMessage={touched?.password ? errors?.password : undefined}
                   />
+
+                  <Text style={ResetPasswordStyles.passwordHint}>
+                    Debe tener mínimo 8 caracteres, al menos una letra, un número y un carácter especial.
+                  </Text>
 
                   <PrincipalTextInput
                     value={values.password_confirmation}
@@ -160,6 +165,11 @@ const ResetPassword = () => {
                     keyboard={'default'}
                     security={true}
                     error={!!errors?.password_confirmation && touched?.password_confirmation}
+                    errorMessage={
+                      touched?.password_confirmation
+                        ? errors?.password_confirmation
+                        : undefined
+                    }
                   />
 
                   <View style={ResetPasswordStyles.containerButton}>
